@@ -1,0 +1,5 @@
+# 試算產出的 PDF 可能含個人資料，不進版控
+*.pdf
+
+.DS_Store
+Thumbs.db

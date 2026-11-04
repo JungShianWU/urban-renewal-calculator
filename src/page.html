@@ -1,0 +1,446 @@
+<title>都更試算通用版</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* 版面：單欄、大字給住戶看；基地設定 → 我家 → 可調條件 → 最佳情境 → 各表由好到差。色調：青石藍＋琥珀，像土地謄本的藍章與印泥 */
+:root{
+  --bg:#eef2f2;--card:#ffffff;--ink:#1d2a30;--mute:#5a6a70;--line:#d5dfe0;
+  --accent:#1d5c63;--accent-bg:#dcebec;--hi:#a86a0c;--hi-bg:#fbefd8;
+  --good:#2e6b45;--bad:#a23b2c;--warn-bg:#f8e4df;--zebra:#f5f8f8;--head:#e2eaeb;
+  --bar1:#1d5c63;--bar2:#6c9aa0;--bar3:#c98a1b;--bar4:#a23b2c;--track:#e4ebec;
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --fd:"Noto Serif TC","Songti TC","PMingLiU",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121a1d;--card:#1a2529;--ink:#e3ecee;--mute:#9db0b5;--line:#2c3c41;
+  --accent:#7cc3cb;--accent-bg:#1f3639;--hi:#f0b450;--hi-bg:#3a2e17;
+  --good:#7fcf9a;--bad:#f08b7a;--warn-bg:#3a2320;--zebra:#1e2a2e;--head:#23343a;
+  --bar1:#4f9aa2;--bar2:#36666c;--bar3:#c4912f;--bar4:#b5574a;--track:#24343a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a1d;--card:#1a2529;--ink:#e3ecee;--mute:#9db0b5;--line:#2c3c41;
+  --accent:#7cc3cb;--accent-bg:#1f3639;--hi:#f0b450;--hi-bg:#3a2e17;
+  --good:#7fcf9a;--bad:#f08b7a;--warn-bg:#3a2320;--zebra:#1e2a2e;--head:#23343a;
+  --bar1:#4f9aa2;--bar2:#36666c;--bar3:#c4912f;--bar4:#b5574a;--track:#24343a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:18px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+.wrap{max-width:900px;margin:0 auto;display:grid;gap:14px}
+.ver{font-size:14px;color:var(--mute)}
+h1{font-family:var(--fd);font-size:30px;margin:0;line-height:1.35;text-wrap:balance}
+h2{font-family:var(--fd);font-size:22px;margin:0 0 10px;text-wrap:balance;display:flex;gap:10px;align-items:baseline}
+h2 .no{font-family:var(--f);font-size:14px;font-weight:800;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:1px 8px;flex:none}
+h3{font-size:17px;margin:14px 0 6px;color:var(--accent)}
+.val{color:var(--hi);font-weight:800}
+.note{border-radius:12px;padding:10px 14px;font-size:16px}
+.note.risk{background:var(--warn-bg)}
+.note.priv{background:var(--accent-bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.help{font-size:15px;color:var(--mute);margin-top:6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 20px}
+.fld{display:grid;gap:4px;min-width:0;align-content:start}
+@supports (grid-template-rows:subgrid){.fld{grid-row:span 3;grid-template-rows:subgrid;row-gap:4px}.fld>span:first-child{align-self:end}}
+.fld>span{font-weight:600;font-size:16px}
+.fld small{color:var(--mute);font-size:13px}
+input[type=text],input[type=number],select{font:inherit;font-size:17px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;min-width:0}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+.unit{display:flex;align-items:center;gap:6px}.unit input{flex:1}.unit em{font-style:normal;color:var(--mute);font-size:15px;white-space:nowrap}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick label{display:inline-flex;align-items:center;gap:6px;background:var(--zebra);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:16px}
+.pick label:has(input:checked){background:var(--hi-bg);border-color:var(--hi)}
+.pick input{width:18px;height:18px;accent-color:var(--hi)}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--hi)}
+.lock{background:var(--hi-bg);border:2px solid var(--hi);border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.grp{border-top:1px solid var(--line);padding-top:4px}
+.grp:first-of-type{border-top:0}
+.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px}
+.row{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:0 8px;min-width:0}
+.row label{font-weight:600;font-size:15px}
+.row input[type=number]{font-size:16px;padding:3px 6px}
+.row input[type=range]{grid-column:1/3;width:100%;accent-color:var(--accent);height:24px}
+.row small{grid-column:1/3;color:var(--mute);font-size:13px;margin-top:-4px}
+input:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:20px;padding:7px 16px;background:var(--accent);color:var(--card);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.now{background:var(--zebra);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:17px}
+.hero{background:var(--card);border:2px solid var(--hi);border-radius:16px;padding:18px}
+.crown{display:inline-block;background:var(--hi);color:var(--card);border-radius:12px;padding:2px 12px;font-weight:700;font-size:15px}
+.hero h2{margin-top:8px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:8px}
+.kpi .t{color:var(--mute);font-size:15px}
+.kpi .n{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi .n.v{color:var(--hi);font-size:34px}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;vertical-align:middle}
+th{background:var(--head);font-size:14px;font-weight:700}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr+tr td{border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px}
+tr.best td,tbody tr.best:nth-child(even) td{background:var(--hi-bg)}
+tr.best td:first-child{font-weight:800}
+.rk{display:inline-block;min-width:24px;color:var(--mute);font-size:14px}
+td b{font-size:18px}
+.up{color:var(--good);font-weight:800}.dn{color:var(--bad);font-weight:800}
+ul{margin:6px 0;padding-left:22px}li{margin:5px 0}
+.timeline{display:grid;gap:10px;margin:10px 0}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;font-size:16px}
+.track{background:var(--track);border-radius:8px;height:32px;position:relative;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden}
+.myth{display:grid;gap:8px}
+.myth div{background:var(--zebra);border-radius:10px;padding:8px 12px;font-size:16px}
+.myth b{color:var(--hi)}
+.src{font-size:14px;color:var(--mute)}
+.warn{display:inline-block;background:var(--warn-bg);color:var(--bad);border-radius:10px;padding:1px 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.muted{color:var(--mute);font-size:14px}
+.printing .btns,.printing .lock{display:none!important}
+.printing input:disabled{opacity:1}
+.toast{font-size:14px;color:var(--good);font-weight:700;align-self:center}
+@media(max-width:600px){.kpi,.sl{grid-template-columns:1fr}.tl{grid-template-columns:1fr}h1{font-size:25px}.kpi .n{font-size:26px}.kpi .n.v{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.btns,.lock{display:none!important}input:disabled{opacity:1}.card,.hero{break-inside:avoid}.tw{overflow:visible}body{font-size:14px}}
+</style>
+
+<div class="wrap">
+<div class="ver">通用版 v1.9｜2026-11-04</div>
+<h1>都更後，我家的房屋<span class="val">價值</span>會怎樣？</h1>
+
+<div class="note risk"><b>先看這段：</b>這是用「假設數字」算的參考，<b>不是承諾，也不是估價</b>。房價、營建成本、容積獎勵都會變，結果也會跟著變。正式數字以估價師的估價和主管機關核定的「權利變換計畫」為準。</div>
+<div class="note priv"><b>放心填：</b>這頁填的數字只在您自己的手機或電腦上計算，<b>不會存起來，也不會傳給任何人</b>。關掉重開，就回到範例值。</div>
+
+<div class="card">
+<h2><span class="no">①</span>更新基地是哪幾塊地？</h2>
+<div class="fields">
+  <label class="fld"><span>主要基地名稱</span><input type="text" id="nA" value="本社區"></label>
+  <label class="fld"><span>主要基地面積</span><span class="unit"><input type="number" id="aA" value="1157" step="1" min="1"><em>㎡</em></span><small>看土地謄本「面積」欄，同一基地多筆地號要加總</small></label>
+</div>
+<label class="toggle" style="margin-top:12px"><input type="checkbox" id="useB" checked> 和鄰地一起合併更新（多算一組情境）</label>
+<div class="fields" id="bFields" style="margin-top:8px">
+  <label class="fld"><span>鄰地名稱</span><input type="text" id="nB" value="隔壁公寓"></label>
+  <label class="fld"><span>鄰地面積</span><span class="unit"><input type="number" id="aB" value="591" step="1" min="1"><em>㎡</em></span></label>
+</div>
+<div class="help">合併時假設兩塊地每坪土地價值一樣、依土地面積比例分配，實際由估價師分別估。預設數字只是範例，請換成自己的基地。</div>
+</div>
+
+<div class="card">
+<h2><span class="no">②</span>我家的條件</h2>
+<div class="fields">
+  <label class="fld"><span>我家持分土地</span><span class="unit"><input type="number" id="myLand" value="12.5" step="0.01" min="0"><em>坪</em></span><small>地價稅單上的面積（㎡）× 0.3025 ＝ 坪數</small></label>
+  <label class="fld"><span>或直接填平方公尺</span><span class="unit"><input type="number" id="myLandM" value="41.32" step="0.01" min="0"><em>㎡</em></span><small>兩格會互相換算</small></label>
+</div>
+<h3>現在的權狀坪</h3>
+<div class="pick">
+  <label><input type="radio" name="bdm" value="ratio" checked>用「土地 × 倍數」估</label>
+  <label><input type="radio" name="bdm" value="own">照建物權狀自己填</label>
+</div>
+<div class="fields" style="margin-top:8px">
+  <label class="fld"><span>每 1 坪土地約對應幾坪權狀</span><span class="unit"><input type="number" id="ratio" value="2.7" step="0.1" min="0.5"><em>倍</em></span><small>範例：一般樓層 2.7、一樓 3.8、頂樓 3.3；看自己社區的謄本調整</small></label>
+  <label class="fld"><span>建物權狀坪</span><span class="unit"><input type="number" id="ownBd" value="33.8" step="0.1" min="0" disabled><em>坪</em></span><small>主建物＋附屬建物＋共有部分，不含車位</small></label>
+</div>
+<h3>有沒有車位</h3>
+<div class="pick">
+  <label><input type="radio" name="pk" value="0" checked>沒有車位</label>
+  <label><input type="radio" name="pk" value="1">有車位（地下室持分）</label>
+</div>
+<div class="help">本頁簡化成：有車位的，現在價值加上「現在車位價值」，這筆也算進更新後的權利價值；都更後再用權利價值換一個新車位。兩個金額都在下面的試算條件裡。</div>
+</div>
+
+<div class="card">
+<h2><span class="no">③</span>試算條件（每一項都可以調）</h2>
+<div class="help" style="margin:0 0 10px">預設值是一般北市舊公寓、舊大樓常見的假設。為了避免手機滑動時不小心改到，先鎖住；想照自己的看法調，打開下面的開關。</div>
+<label class="toggle lock"><input type="checkbox" id="unlock"> 我想自己調整試算條件（打開後才能改）</label>
+<div id="sl"></div>
+<div class="btns"><button class="btn" id="rst" type="button">恢復預設值</button><button class="btn ghost" id="cp" type="button">複製試算摘要</button><button class="btn ghost" id="pdf" type="button" hidden>另存 PDF</button><span class="toast" id="toast" hidden></span></div>
+</div>
+
+<div class="hero" id="hero"></div>
+
+<div class="card">
+<h2><span class="no">④</span>都更後，房屋<span class="val">價值</span>比現在多多少？</h2>
+<div class="now" id="nowVal"></div>
+<div class="tw"><table><thead><tr><th>情境（由好到差）</th><th>分回毛額</th><th>負擔成本</th><th>淨額（都更後房屋價值）</th><th>比現在多</th><th>增幅</th></tr></thead><tbody id="tVal"></tbody></table></div>
+<div class="help"><b>怎麼看：</b>自主更新是住戶分回自己那一份的房子（毛額），再按權值比還掉向銀行借的錢（負擔成本），剩下的是淨額。與建商合建的住戶不背債，建商先拿走抵成本和利潤的房子，分回的就是淨額。表格照淨額由好到差排。</div>
+</div>
+
+<div class="card">
+<h2><span class="no">⑤</span>都更後換回幾坪？</h2>
+<div class="now" id="nowArea"></div>
+<div class="tw"><table><thead><tr><th>情境（由好到差）</th><th>分回毛額坪</th><th>扣成本後換回權狀坪</th><th>權狀增減</th><th>換回室內坪</th><th>室內增減</th></tr></thead><tbody id="tArea"></tbody></table></div>
+<div class="help"><b>怎麼看：</b>新大樓的電梯、大廳、機電、停車場算在權狀裡，舊房子幾乎沒有這些公設，所以室內坪看起來可能變少。房子變新、有電梯、耐震更好；想要室內大一點，可以選低樓層或補錢選大一點（多退少補）。坪數會變，重點是<span class="val">價值</span>。</div>
+</div>
+
+<div class="card">
+<h2><span class="no">⑥</span>不參與、等最後，會不會拿最多？</h2>
+<div class="tw"><table><thead><tr><th>選擇</th><th>大約拿到的價值</th></tr></thead><tbody id="tJoin"></tbody></table></div>
+<div class="myth" style="margin-top:10px">
+<div><b>誤區：「最後一戶一定拿最多。」</b>權利變換由估價師用同一把尺算，每一戶照自己那一份分。不參與分配的人，依法領「更新前」的價值變成現金，不包含之後的增值（都市更新條例第 52 條）。</div>
+<div><b>誤區：「租金補貼、拆遷費是別人送的。」</b>租金補貼、工程費、利息，都從同一個蛋糕裡扣。拖越久、扣越多，大家分得越少。</div>
+<div><b>誤區：「能一坪換一坪。」</b>都更分的是<span class="val">價值</span>，不是坪數。要一起把蛋糕做大：爭取容積獎勵、早點有共識、少花冤枉錢。</div>
+</div>
+</div>
+
+<div class="card">
+<h2><span class="no">⑦</span>要不要出錢？什麼時候出？</h2>
+<div class="tw"><table><thead><tr><th>情境（共同負擔由低到高）</th><th>共同負擔比</th><th>住戶分回幾成</th><th>總成本</th><th>我家按權值分擔總成本</th></tr></thead><tbody id="tCost"></tbody></table></div>
+<h3>總成本怎麼來</h3>
+<div class="tw"><table><thead><tr><th>情境</th><th>直接成本</th><th>間接成本</th><th>融資利息</th><th>管理服務費</th><th>總成本</th><th>我家分擔</th></tr></thead><tbody id="tCostD"></tbody></table></div>
+<div class="help" id="finNote"></div>
+<ul>
+<li><b>前期：</b>印刷、說明會場地、跑政府單位等雜支，通常由推動的住戶先墊。</li>
+<li><b>結構安全評估（初評）：</b>要走防災型都更的話，多數要先做，費用由住戶分攤。</li>
+<li><b>成立更新會後：</b>依專業團隊與更新會的約定，可能需要啟動基金，用在更新會運作。</li>
+<li><b>蓋房子的錢：不用另外拿一大筆現金。</b>自主更新是更新會把直接成本和間接成本向銀行融資，連同利息由全體住戶按權利價值比例背債（不是每戶平分），蓋好後用一部分新房子抵付；和建商合建是建商自己出資、借款，住戶不用負擔，建商換走一部分房子（折價抵付，都市更新條例第 51 條）。上表的「共同負擔」就是這一部分。</li>
+<li><b>選屋時：</b>選大一點的補錢，選小一點的領錢（多退少補）。</li>
+<li><b>政府補助：</b>各縣市多有補助自主更新的辦法（例如臺北市有設立更新會、事業計畫、權利變換計畫的經費補助），金額與資格以當地最新辦法為準。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="no">⑧</span>晚幾年才辦，會差多少？</h2>
+<div class="now" id="infNote"></div>
+<div class="tw"><table><thead><tr><th>什麼時候辦</th><th>營建成本（萬／坪）</th><th>我家都更後價值</th><th>跟現在辦比</th></tr></thead><tbody id="tInf"></tbody></table></div>
+<div class="help">假設房價不變、營建成本照「③ 試算條件」的年漲幅複利成長。主計總處營造工程物價：2021 年漲 10.94%、2022 年 7.36%、2023 年 1.74%。房價也可能漲，但不一定跟得上。</div>
+</div>
+
+<div class="card">
+<h2><span class="no">⑨</span>要等多久？</h2>
+<div class="fields">
+  <label class="fld"><span>說明會、整合簽約</span><span class="unit"><input type="number" id="t1" value="1" step="0.5" min="0"><em>年</em></span></label>
+  <label class="fld"><span>更新會、做計畫、送審</span><span class="unit"><input type="number" id="t2" value="4" step="0.5" min="0"><em>年</em></span></label>
+  <label class="fld"><span>搬出、拆除到交屋</span><span class="unit"><input type="number" id="t3" value="5" step="0.5" min="0"><em>年</em></span></label>
+  <label class="fld"><span>如果前面談不攏，多拖</span><span class="unit"><input type="number" id="t0" value="5" step="0.5" min="0"><em>年</em></span></label>
+</div>
+<div class="timeline" id="tline"></div>
+<ul>
+<li><b>前面的共識最重要。</b>後段的送審、施工時間大家很難控制，能縮短的主要是前面整合的時間。</li>
+<li><b>租金補貼：</b>搬出期間怎麼補、補多少，請專業團隊說明。這筆也是從蛋糕裡扣，拖越久，大家分得越少。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="no">⑩</span>這份試算怎麼算的</h2>
+<ul class="src">
+<li><b>情境：</b>「自主更新」＝住戶成立更新會自己當主人，專業團隊協助、只收全案管理服務費；「與建商合建」＝建商出錢出力，間接成本裡含建商利潤。</li>
+<li><b>容積：</b>每塊地的容積＝土地面積 × 基準容積率 ×（1＋該地獎勵%）；合計不超過「基準容積 ×（1＋獎勵上限%）」。</li>
+<li><b>總銷：</b>容積（坪）× 銷售面積係數 × 新大樓房價 ×（1＋車位占總銷%）。</li>
+<li><b>銀行融資：</b>融資金額＝直接成本（容積 × 總樓地板倍數 × 營建單價）×（1＋間接成本%），兩種情境都算。利息＝融資金額 × 利率 × 融資期間 × 平均動用比例（單利；自主更新預設 100% 一次撥足，建商預設 50% 分批撥）。</li>
+<li><b>總成本與共同負擔比：</b>總成本＝直接成本＋間接成本＋利息＋（自主更新才有）總銷 × 服務費%；共同負擔比＝總成本 ÷ 總銷，超過 70% 會標示「負擔過高，可能不可行」。共同負擔由全體按權利價值比例分擔，所以每戶分回＝自己的權利價值比例 × 扣掉共同負擔後的總價值。</li>
+<li><b>我家分回（淨額）：</b>總銷 ×（1－共同負擔比）÷ 全部土地坪數 × 我家土地坪數；有車位的再加現在車位價值、扣掉新車位價值，剩下的是房屋價值。</li>
+<li><b>自主更新的毛額與負擔成本：</b>負擔成本＝總成本 × 我家權值比；分回毛額＝淨額＋負擔成本。與建商合建不背債，毛額＝淨額。</li>
+<li><b>現在價值：</b>現在權狀坪 × 現在舊屋行情（有車位再加車位價值）；現在室內坪＝權狀坪 ×（1－現況公設比）。都更後室內坪＝換回權狀坪 ×（1－新大樓公設比）。</li>
+<li><b>法規：</b>都市更新條例第 51 條（共同負擔、折價抵付）、第 52 條（多退少補、不參與分配者現金補償）。可到全國法規資料庫（law.moj.gov.tw）查。</li>
+<li>本頁為示意試算，非估價或正式法律意見。</li>
+</ul>
+</div>
+</div>
+
+<script>
+const P=3.3058,$=id=>document.getElementById(id);
+// [id, 名稱, 單位, min, max, step, 預設, 說明]
+const GROUPS=[
+ ['市場行情',[
+  ['hp','新大樓房價','萬／坪',20,300,1,110,'附近新成屋的實價登錄單價'],
+  ['ov','現在舊屋行情','萬／坪',10,250,1,65,'同一區屋齡相近的舊屋單價'],
+  ['po','現在車位價值','萬／個',0,600,10,250,'有車位才算'],
+  ['pn','新車位價值','萬／個',0,600,10,300,'有車位才算；用權利價值換']]],
+ ['建築與容積',[
+  ['far','基準容積率','%',60,800,5,225,'例：臺北市第三種住宅區 225%'],
+  ['cap','獎勵上限（占基準容積）','%',0,200,1,100,'獎勵合計最多加到基準容積的幾成'],
+  ['bA','只有主要基地：容積獎勵','%',0,200,1,40,'單獨更新時預估拿到的獎勵'],
+  ['bA2','合併時：主要基地的獎勵','%',0,200,1,50,'例：走防災型、評估通過'],
+  ['bB','合併時：鄰地的獎勵','%',0,200,1,50,'鄰地自己的條件'],
+  ['k','銷售面積係數','倍',1.2,1.9,0.01,1.55,'容積 1 坪能賣幾坪（含公設）'],
+  ['fl','總樓地板／容積','倍',1.3,2.4,0.05,1.8,'含地下室、機電、公設，蓋的面積比容積大'],
+  ['pk','車位占住宅總銷','%',0,15,1,6,''],
+  ['ps','新大樓公設比','%',20,45,1,35,'權狀坪扣掉這部分＝室內坪'],
+  ['p0','現況公設比','%',0,40,1,28,'舊房子的公設比，用來算現在室內坪']]],
+ ['自主更新',[
+  ['dc','營建成本','萬／坪',15,70,1,34,'蓋房子的直接成本'],
+  ['is','間接成本','%',15,70,1,38,'設計、估價、稅、行政（融資利息另外算）'],
+  ['mg','全案管理服務費','%',0,10,1,5,'占總銷']]],
+ ['與建商合建',[
+  ['dj','營建成本','萬／坪',15,70,1,38,'建商提列的營建成本'],
+  ['ij','間接成本（含利潤）','%',20,90,1,58,'基地小、面寬窄的，建商要的利潤通常較高（融資利息另外算）']]],
+ ['銀行融資（直接＋間接成本）',[
+  ['rate','融資利率','%',0,10,0.05,3.5,'年利率'],
+  ['ly','融資期間','年',0,15,0.5,5,'從動撥到交屋還款，約等於施工期'],
+  ['drS','自主更新：平均動用比例','%',10,100,1,100,'地主借款，銀行通常要求一次撥足，整段期間都算利息'],
+  ['drJ','與建商合建：平均動用比例','%',10,100,1,50,'建商跟著工程進度分批撥，平均只用到一半']]],
+ ['其他',[
+  ['inf','營建成本每年漲','%',0,10,0.1,2.5,'用在 ⑧ 的延後試算']]]
+];
+const VAR=GROUPS.flatMap(g=>g[1]);
+const f=(x,d=0)=>(+x).toLocaleString('zh-TW',{maximumFractionDigits:d,minimumFractionDigits:d});
+const sg=(x,d=0,u='')=>`<span class="${x>=0?'up':'dn'}">${x>=0?'+':'−'}${f(Math.abs(x),d)}${u}</span>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ud=u=>u==='%'?'%':' '+u;
+
+$('sl').innerHTML=GROUPS.map(([g,vs])=>`<div class="grp"><h3>${g}</h3><div class="sl">${vs.map(([id,n,u,mn,mx,st,dv,h])=>
+ `<div class="row"><label for="${id}">${n}</label><span class="unit"><input type="number" id="${id}n" aria-label="${n}" min="${mn}" max="${mx}" step="${st}" value="${dv}" disabled><em>${u}</em></span><input type="range" id="${id}" aria-label="${n}" min="${mn}" max="${mx}" step="${st}" value="${dv}" disabled><small>${h?h+'；':''}預設 ${dv}${ud(u)}</small></div>`).join('')}</div></div>`).join('');
+
+VAR.forEach(([id])=>{
+ $(id).addEventListener('input',()=>{$(id+'n').value=$(id).value;draw()});
+ $(id+'n').addEventListener('input',()=>{const v=$(id+'n').value;if(v!==''){$(id).value=v;draw()}});
+});
+$('unlock').addEventListener('change',e=>VAR.forEach(([id])=>{$(id).disabled=$(id+'n').disabled=!e.target.checked}));
+$('rst').addEventListener('click',()=>{VAR.forEach(([id,,,,,,dv])=>{$(id).value=dv;$(id+'n').value=dv});draw()});
+
+$('myLand').addEventListener('input',()=>{$('myLandM').value=(+$('myLand').value/0.3025).toFixed(2);draw()});
+$('myLandM').addEventListener('input',()=>{$('myLand').value=(+$('myLandM').value*0.3025).toFixed(2);draw()});
+document.querySelectorAll('input[name=bdm]').forEach(r=>r.addEventListener('change',()=>{const own=rv('bdm')==='own';$('ownBd').disabled=!own;$('ratio').disabled=own;draw()}));
+function syncB(){const on=$('useB').checked;$('bFields').hidden=!on;['bA2','bB'].forEach(id=>$(id).closest('.row').hidden=!on)}
+$('useB').addEventListener('change',()=>{syncB();draw()});
+syncB();
+['nA','aA','nB','aB','ratio','ownBd','t0','t1','t2','t3'].forEach(id=>$(id).addEventListener('input',draw));
+document.querySelectorAll('input[name=pk]').forEach(r=>r.addEventListener('change',draw));
+
+const rv=n=>document.querySelector('input[name='+n+']:checked').value;
+const num=(id,d=0)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+function V(){const o={};VAR.forEach(([id,,,,,,dv])=>{const v=parseFloat($(id).value);o[id]=isFinite(v)?v:dv});return o}
+
+// 單一情境：回傳共同負擔比 cb 與每坪土地分回價值 pv（萬）
+function run(comb,jv,v){
+ const la=Math.max(num('aA'),0),lb=comb?Math.max(num('aB'),0):0,F=v.far/100;
+ const b=comb?[v.bA2,v.bB]:[v.bA,0];
+ const base=(la+lb)*F;
+ let cap=la*F*(1+b[0]/100)+lb*F*(1+b[1]/100);cap=Math.min(cap,base*(1+v.cap/100));
+ const vP=cap/P,ts=vP*v.k*v.hp*(1+v.pk/100);
+ const c1=vP*v.fl*(jv?v.dj:v.dc);
+ const ind=c1*(jv?v.ij:v.is)/100, loan=c1+ind;     // 直接＋間接成本，全部向銀行融資
+ const intr=loan*v.rate/100*v.ly*(jv?v.drJ:v.drS)/100; // 利息＝融資金額 × 利率 × 期間 × 平均動用比例
+ const fee=jv?0:ts*v.mg/100, cost=loan+intr+fee;     // 總成本
+ const cb=ts>0?Math.min(cost/ts,1):1;
+ const landP=(la+lb)/P;
+ return{cb,cbr:ts>0?cost/ts:1,pv:landP>0?ts*(1-cb)/landP:0,cap:vP,c1,ind,loan,intr,fee,cost,landP};
+}
+function mine(comb,jv,v){
+ const r=run(comb,jv,v),land=num('myLand'),hasPk=rv('pk')==='1';
+ const total=r.pv*land+(hasPk?v.po:0);
+ const house=total-(hasPk?v.pn:0);
+ const bd=house/v.hp;
+ const debt=jv||r.landP<=0?0:r.cost*land/r.landP, gross=house+debt; // 自主更新：毛額＝淨額＋按權值比負擔成本
+ return{...r,house,bd,indoor:bd*(1-v.ps/100),debt,gross,gbd:gross/v.hp};
+}
+function now(v){
+ const land=num('myLand'),bd=rv('bdm')==='own'?num('ownBd'):land*num('ratio',2.7);
+ const hasPk=rv('pk')==='1';
+ return{bd,indoor:bd*(1-v.p0/100),house:bd*v.ov,total:bd*v.ov+(hasPk?v.po:0),hasPk};
+}
+function scenarios(){
+ const A=esc($('nA').value||'主要基地'),B=esc($('nB').value||'鄰地'),list=[[`${A}・自主更新`,0,0],[`${A}・與建商合建`,0,1]];
+ if($('useB').checked)list.push([`${A}＋${B}・自主更新`,1,0],[`${A}＋${B}・與建商合建`,1,1]);
+ return list;
+}
+const rk=i=>`<span class="rk">${i+1}.</span>`, WARN=0.7;
+let lastSummary='';
+
+function draw(){
+ const v=V(),n=now(v),sc=scenarios().map(([name,c,j])=>({name,c,j,...mine(c,j,v)}));
+ const byVal=sc.slice().sort((a,b)=>b.house-a.house),best=byVal[0];
+
+ $('hero').innerHTML=`<span class="crown">目前條件下最好的情境</span><h2>${best.name}</h2>
+ <div class="kpi"><div><div class="t">都更後房屋價值（淨額）</div><div class="n v">${f(best.house)} 萬</div></div>
+ <div><div class="t">比現在多</div><div class="n">${sg(best.house-n.house)} 萬</div></div>
+ <div><div class="t">換回權狀坪</div><div class="n">${f(best.bd,1)} 坪</div></div></div>
+ ${best.j?'':`<div class="now" style="margin:10px 0 0">分回毛額 <b>${f(best.gross)} 萬</b>（約 ${f(best.gbd,1)} 坪）－ 負擔成本 <b>${f(best.debt)} 萬</b> ＝ 淨額 <b>${f(best.house)} 萬</b></div>`}
+ <div class="help">以我家土地 ${f(num('myLand'),2)} 坪、現在權狀約 ${f(n.bd,1)} 坪計算${n.hasPk?'，含車位':''}。</div>`;
+
+ $('nowVal').innerHTML=`<b>現在房屋價值：</b>約 ${f(n.bd,1)} 坪 × ${f(v.ov)} 萬 ＝ <b>${f(n.house)} 萬</b>${n.hasPk?`（另有車位約 ${f(v.po)} 萬）`:''}`;
+ $('tVal').innerHTML=byVal.map((s,i)=>`<tr class="${i?'':'best'}"><td>${rk(i)}${s.name}${s.cb>WARN?' <span class="warn">負擔過高</span>':''}</td><td>${f(s.gross)} 萬</td><td>${s.j?'<span class="muted">不用負擔</span>':'−'+f(s.debt)+' 萬'}</td><td><b>${f(s.house)}</b> 萬</td><td>${sg(s.house-n.house)} 萬</td><td>${n.house>0?sg((s.house/n.house-1)*100,0,'%'):'—'}</td></tr>`).join('');
+
+ $('nowArea').innerHTML=`<b>現在：</b>權狀約 ${f(n.bd,1)} 坪，室內約 ${f(n.indoor,1)} 坪（現況公設比 ${f(v.p0)}%）`;
+ $('tArea').innerHTML=byVal.map((s,i)=>`<tr class="${i?'':'best'}"><td>${rk(i)}${s.name}</td><td>${f(s.gbd,1)} 坪</td><td><b>${f(s.bd,1)}</b> 坪</td><td>${sg(s.bd-n.bd,1)}</td><td>${f(s.indoor,1)} 坪</td><td>${sg(s.indoor-n.indoor,1)}</td></tr>`).join('');
+
+ const worst=byVal[byVal.length-1];
+ $('tJoin').innerHTML=`<tr class="best"><td>參與分配（${best.name}）</td><td><b>${f(best.house+(n.hasPk?v.pn:0))}</b> 萬${n.hasPk?'（含新車位）':''}</td></tr>
+ <tr><td>參與分配（最差情境：${worst.name}）</td><td><b>${f(worst.house+(n.hasPk?v.pn:0))}</b> 萬</td></tr>
+ <tr><td>不參與分配，領更新前價值的現金</td><td><b>${f(n.total)}</b> 萬</td></tr>`;
+
+ const byCb=sc.slice().sort((a,b)=>a.cb-b.cb);
+ const myShare=s=>s.landP>0?num('myLand')/s.landP:0, yi=x=>`${f(x/10000,2)} 億`;
+ $('tCost').innerHTML=byCb.map((s,i)=>`<tr class="${i?'':'best'}"><td>${rk(i)}${s.name}</td><td><b>${f(s.cbr*100,1)}%</b>${s.cbr>WARN?' <span class="warn">負擔過高，可能不可行</span>':''}</td><td>${f((1-s.cb)*100,1)}%</td><td>${yi(s.cost)}</td><td>${s.j?'<span class="muted">不用分擔（建商出資）</span>':`<b>${f(s.cost*myShare(s))}</b> 萬`}</td></tr>`).join('');
+ $('tCostD').innerHTML=byCb.map(s=>`<tr><td>${s.name}</td><td>${yi(s.c1)}</td><td>${yi(s.ind)}</td><td>${yi(s.intr)}</td><td>${s.j?'—':yi(s.fee)}</td><td><b>${yi(s.cost)}</b></td><td>${s.j?'<span class="muted">不用分擔</span>':f(s.cost*myShare(s))+' 萬'}</td></tr>`).join('');
+ $('finNote').innerHTML=`總成本＝直接成本＋間接成本＋融資利息（自主更新另加管理服務費）。利息＝（直接＋間接成本）× ${f(v.rate,2)}% × ${f(v.ly,1)} 年 × 平均動用比例（自主 ${f(v.drS)}%、建商 ${f(v.drJ)}%）。我家分擔比例＝我家權利價值 ÷ 全體權利價值，本頁假設每坪土地價值相同，所以約等於土地持分比例（單獨更新約 ${f(myShare(byCb.find(s=>!s.c))*100,2)}%${$('useB').checked?`，合併約 ${f(myShare(byCb.find(s=>s.c))*100,2)}%`:''}）。<br><b>誰背債：</b>自主更新由更新會向銀行借款，住戶按權值比背這筆債，蓋好後用分回的房子抵付；與建商合建由建商自己出資、借款，住戶不用負擔，成本已經反映在共同負擔比（分回的房子較少）。`;
+
+ // ⑧ 獎勵敏感度：用最佳情境，調整主要基地那一項獎勵
+ $('infNote').innerHTML=`以「${best.name}」計算，營建成本每年漲 ${f(v.inf,1)}%。`;
+
+ const g=1+v.inf/100,base=best.house;
+ $('tInf').innerHTML=[0,1,3,5,10].map(y=>{const m=Math.pow(g,y),vv={...v,dc:v.dc*m,dj:v.dj*m},h=mine(best.c,best.j,vv).house;
+  return`<tr class="${y?'':'best'}"><td>${y?y+' 年後':'現在辦'}</td><td>${f((best.j?v.dj:v.dc)*m,1)}</td><td><b>${f(h)}</b> 萬</td><td>${y?sg(h-base)+' 萬':'—'}</td></tr>`}).join('');
+
+ // ⑨ 時程
+ const t0=num('t0'),t1=num('t1'),t2=num('t2'),t3=num('t3'),a=t1+t2+t3,b=t0+t1+t2+t3,mx=Math.max(b,a,1);
+ const seg=(l,w,c,txt)=>w>0?`<div class="seg" style="left:${l/mx*100}%;width:${w/mx*100}%;background:var(${c})">${txt}</div>`:'';
+ $('tline').innerHTML=`<div class="tl"><span>大家早有共識<br><b>約 ${f(a,1)} 年</b></span><div class="track">${seg(0,t1,'--bar2','整合')}${seg(t1,t2,'--bar1','更新會、送審')}${seg(t1+t2,t3,'--bar3','搬出、蓋房子')}</div></div>
+ <div class="tl"><span>前面多拖 ${f(t0,1)} 年<br><b>約 ${f(b,1)} 年以上</b></span><div class="track">${seg(0,t0,'--bar4','談來談去')}${seg(t0,t1,'--bar2','整合')}${seg(t0+t1,t2,'--bar1','更新會、送審')}${seg(t0+t1+t2,t3,'--bar3','搬出、蓋房子')}</div></div>`;
+
+ lastSummary=[`都更試算摘要（示意，非估價）`,`我家土地 ${f(num('myLand'),2)} 坪，現在權狀約 ${f(n.bd,1)} 坪，現在房屋價值約 ${f(n.house)} 萬`,
+  ...byVal.map((s,i)=>`${i+1}. ${s.name.replace(/&amp;/g,'&')}：${s.j?'':`分回毛額約 ${f(s.gross)} 萬、負擔成本約 ${f(s.debt)} 萬，`}淨額約 ${f(s.house)} 萬（${s.house>=n.house?'+':'−'}${f(Math.abs(s.house-n.house))} 萬），換回權狀約 ${f(s.bd,1)} 坪，共同負擔 ${f(s.cb*100,1)}%`),
+  `主要假設：新大樓 ${f(v.hp)} 萬/坪、舊屋 ${f(v.ov)} 萬/坪、基準容積率 ${f(v.far)}%、自主營建 ${f(v.dc)} 萬/坪、合建營建 ${f(v.dj)} 萬/坪`].join('\n');
+}
+$('cp').addEventListener('click',()=>{
+ const t=$('toast');const ok=()=>{t.textContent='已複製';t.hidden=false;setTimeout(()=>t.hidden=true,2000)};
+ try{navigator.clipboard.writeText(lastSummary).then(ok,()=>{t.textContent='這裡無法複製，請改用截圖';t.hidden=false})}catch(e){t.textContent='這裡無法複製，請改用截圖';t.hidden=false}
+});
+draw();
+
+// 另存 PDF：逐張卡片截圖、排進 A4，再交給檢視器存檔
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function buildPdf(){
+ if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+ if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const root=document.documentElement,prevTheme=root.getAttribute('data-theme');
+ root.setAttribute('data-theme','light');root.classList.add('printing');
+ try{
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=10,cw=W-2*M,gap=3;
+  let y=M;const bg=getComputedStyle(document.body).backgroundColor;
+  pdf.setFillColor(bg);
+  const blocks=[...document.querySelector('.wrap').children].filter(e=>!e.hidden&&e.offsetHeight>0);
+  for(const el of blocks){
+   const c=await html2canvas(el,{scale:1.6,backgroundColor:bg,logging:false});
+   const pxmm=c.width/cw,h=c.height/pxmm;
+   if(h<=H-2*M){if(y+h>H-M){pdf.addPage();y=M}pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',M,y,cw,h);y+=h+gap;continue}
+   let sy=0;if(y>M+20){pdf.addPage();y=M}
+   while(sy<c.height){
+    const sh=Math.min((H-M-y)*pxmm,c.height-sy),s=document.createElement('canvas');
+    s.width=c.width;s.height=Math.ceil(sh);s.getContext('2d').drawImage(c,0,sy,c.width,sh,0,0,c.width,sh);
+    pdf.addImage(s.toDataURL('image/jpeg',0.9),'JPEG',M,y,cw,sh/pxmm);y+=sh/pxmm+gap;sy+=sh;
+    if(sy<c.height){pdf.addPage();y=M}
+   }
+  }
+  return pdf.output('blob');
+ }finally{
+  root.classList.remove('printing');
+  prevTheme===null?root.removeAttribute('data-theme'):root.setAttribute('data-theme',prevTheme);
+ }
+}
+(async()=>{
+ // 在 Claude 裡開：用 downloads 存檔；下載成 HTML 在瀏覽器開：用瀏覽器的列印／另存 PDF
+ if(!window.claude&&!/claude/i.test(location.hostname)){
+  const btn=$('pdf'),root=document.documentElement;let prev=null;
+  addEventListener('beforeprint',()=>{prev=root.getAttribute('data-theme');root.setAttribute('data-theme','light')});
+  addEventListener('afterprint',()=>{prev===null?root.removeAttribute('data-theme'):root.setAttribute('data-theme',prev)});
+  btn.hidden=false;btn.title='開啟列印視窗，印表機選「另存為 PDF」';
+  btn.addEventListener('click',()=>window.print());
+  return;
+ }
+ const dl=await window.claude.use('downloads');
+ if(!dl)return;
+ const btn=$('pdf'),t=$('toast'),say=m=>{t.textContent=m;t.hidden=false};
+ btn.hidden=false;
+ btn.addEventListener('click',async()=>{
+  btn.disabled=true;btn.textContent='產生 PDF 中…';t.hidden=true;
+  try{
+   const blob=await buildPdf(),d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+   const name=`都更試算_${($('nA').value||'主要基地').replace(/[\\/:*?"<>|]/g,'')}_${ds}.pdf`;
+   await dl.save({filename:name,data:blob});say('已另存');
+  }catch(e){say(e&&e.code==='declined'?'已取消':'這裡無法另存 PDF')}
+  finally{btn.disabled=false;btn.textContent='另存 PDF'}
+ });
+})();
+</script>
